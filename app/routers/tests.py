@@ -4,7 +4,7 @@ from ..database import get_db
 from ..dependencies import require_permission
 from ..models import User
 from ..schemas import ResultIn, TestCreate, TestOut
-from ..services import LabTestService
+from ..services.test_service import LabTestService
 
 router = APIRouter(prefix="/tests", tags=["tests"])
 
