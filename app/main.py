@@ -10,7 +10,7 @@ from . import models  # noqa: F401 (importing registers the tables)
 from .database import Base, SessionLocal, engine
 from .exceptions import (BusinessRuleError, InvalidTransitionError,
                          NotFoundError, PermissionDeniedError)
-from .routers import audit, auth, patients, samples
+from .routers import audit, auth, patients, samples, tests
 from .seed import seed_users
 
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +36,7 @@ app.include_router(auth.router)
 app.include_router(patients.router)
 app.include_router(samples.router)
 app.include_router(audit.router)
+app.include_router(tests.router)
 
 _ERROR_STATUS = {
     NotFoundError: 404,

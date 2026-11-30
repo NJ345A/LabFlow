@@ -73,3 +73,24 @@ class UserOut(BaseModel):
     id: int
     username: str
     role: str
+
+class TestCreate(BaseModel):
+    sample_id: int
+    test_name: str = Field(min_length=1, max_length=100)
+    unit: str | None = None
+    reference_range: str | None = None
+
+
+class ResultIn(BaseModel):
+    result: float = Field(allow_inf_nan=False)
+
+
+class TestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    sample_id: int
+    test_name: str
+    unit: str | None
+    reference_range: str | None
+    result: float | None
+    status: str

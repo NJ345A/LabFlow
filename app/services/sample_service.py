@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from ..constants import SampleStatus
-from ..exceptions import InvalidTransitionError, NotFoundError
-from ..models import Patient, Sample
+from ..constants import Role, SampleStatus, TestStatus
+from ..exceptions import (BusinessRuleError, InvalidTransitionError,
+                          NotFoundError, PermissionDeniedError)
+from ..models import Patient, Sample, User
 from .audit_service import record_audit
 
 # The state machine: current state -> states it may move to
@@ -53,15 +54,28 @@ class SampleService:
             stmt = stmt.where(Sample.status == status.value)
         return list(self.db.scalars(stmt))
 
-    def update_status(self, user_id: int | None, sample_id: int,
-                      new_status: SampleStatus) -> Sample:
+    def update_status(self, user: User, sample_id: int, new_status: SampleStatus) -> Sample:
         sample = self.get_sample(sample_id)
         old = sample.status
+
         if not is_valid_transition(old, new_status):
             raise InvalidTransitionError(f"Cannot move sample from {old} to {new_status.value}")
+
+        # Business rules for specific transitions
+        if new_status == SampleStatus.PENDING_REVIEW:
+            if not sample.tests or any(t.result is None for t in sample.tests):
+                raise BusinessRuleError("All tests need a result before submitting for review")
+        if new_status == SampleStatus.COMPLETED:
+            if user.role != Role.REVIEWER.value:
+                raise PermissionDeniedError("Only a reviewer can complete a sample")
+            if any(t.status != TestStatus.APPROVED.value for t in sample.tests):
+                raise BusinessRuleError("All tests must be approved before completing")
+        elif user.role == Role.REVIEWER.value:
+            raise PermissionDeniedError("Reviewers can only complete samples")
+
         try:
             sample.status = new_status.value
-            record_audit(self.db, user_id, "UPDATE_SAMPLE_STATUS", "sample",
+            record_audit(self.db, user.id, "UPDATE_SAMPLE_STATUS", "sample",
                          sample.id, old_value=old, new_value=new_status.value)
             self.db.commit()
         except Exception:

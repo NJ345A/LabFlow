@@ -31,4 +31,4 @@ def get_sample(sample_id: int, db: Session = Depends(get_db),
 @router.patch("/{sample_id}/status", response_model=SampleOut)
 def update_status(sample_id: int, data: StatusUpdate, db: Session = Depends(get_db),
                   user: User = Depends(require_permission("update_sample_status"))):
-    return SampleService(db).update_status(user.id, sample_id, data.status)
+    return SampleService(db).update_status(user, sample_id, data.status)
