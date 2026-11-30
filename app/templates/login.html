@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card login-card">
+  <h1>LabFlow</h1>
+  <p class="muted">Laboratory Information Management System</p>
+  <form method="post" action="/ui/login">
+    <label>Username <input id="username" name="username" required autofocus></label>
+    <label>Password <input id="password" name="password" type="password" required></label>
+    <button id="login-btn" class="btn" type="submit">Log in</button>
+  </form>
+  <p class="muted small">Demo accounts: tech / tech123</p>
+</div>
+{% endblock %}

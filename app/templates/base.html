@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LabFlow{% endblock %} · LabFlow</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if user %}
+<aside class="sidebar">
+  <div class="brand">LabFlow</div>
+  <nav>
+    <a href="/ui/dashboard">Dashboard</a>
+    <a href="/ui/patients">Patients</a>
+    <a href="/ui/samples">Samples</a>
+    {% if can(user, 'view_audit') %}<a href="/ui/audit">Audit log</a>{% endif %}
+  </nav>
+  <div class="user-box">
+    <div id="current-user">{{ user.username }} <span class="role">{{ user.role }}</span></div>
+    <form method="post" action="/ui/logout"><button id="logout-btn" class="link-btn">Log out</button></form>
+  </div>
+</aside>
+{% endif %}
+<main class="{{ 'with-sidebar' if user else 'centered' }}">
+  <div class="demo-banner">Demonstration system · fictional data only · not a clinically validated product</div>
+  {% for f in flashes %}<div class="flash {{ f.kind }}">{{ f.msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -3,15 +3,18 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import models  # noqa: F401 (importing registers the tables)
 from .database import Base, SessionLocal, engine
+from .dependencies import LoginRequired
 from .exceptions import (BusinessRuleError, InvalidTransitionError,
                          NotFoundError, PermissionDeniedError)
-from .routers import audit, auth, patients, samples, tests
+from .routers import audit, auth, pages, patients, samples, tests
 from .seed import seed_users
+from .templating import BASE_DIR
 
 logging.basicConfig(level=logging.INFO)
 
@@ -31,12 +34,25 @@ app = FastAPI(
 )
 app.add_middleware(SessionMiddleware,
                    secret_key=os.getenv("SECRET_KEY", "dev-only-change-me"))
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 app.include_router(auth.router)
 app.include_router(patients.router)
 app.include_router(samples.router)
-app.include_router(audit.router)
 app.include_router(tests.router)
+app.include_router(audit.router)
+app.include_router(pages.router)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/ui/dashboard", status_code=303)
+
+
+@app.exception_handler(LoginRequired)
+async def login_required_handler(request: Request, exc: LoginRequired):
+    return RedirectResponse("/ui/login", status_code=303)
+
 
 _ERROR_STATUS = {
     NotFoundError: 404,

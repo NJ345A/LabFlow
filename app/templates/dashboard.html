@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div class="stat"><span class="num" id="stat-samples">{{ stats.total_samples }}</span><span>Registered samples</span></div>
+  <div class="stat"><span class="num" id="stat-progress">{{ stats.in_progress }}</span><span>Being processed</span></div>
+  <div class="stat"><span class="num" id="stat-awaiting">{{ stats.awaiting_verification }}</span><span>Tests awaiting verification</span></div>
+  <div class="stat"><span class="num" id="stat-completed">{{ stats.completed_tests }}</span><span>Completed tests</span></div>
+</div>
+
+<div class="card">
+  {% if recent_audit is not none %}
+  <h2>Recent laboratory activity</h2>
+  <table>
+    <tr><th>User</th><th>Action</th><th>Record</th><th>Time (UTC)</th></tr>
+    {% for a in recent_audit %}
+    <tr>
+      <td>{{ usernames.get(a.user_id, '-') }}</td>
+      <td>{{ a.action }}</td>
+      <td>{{ a.entity_type }} #{{ a.entity_id }}</td>
+      <td>{{ a.timestamp.strftime('%d %b %H:%M') }}</td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="muted">No activity yet</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <h2>Recent samples</h2>
+  <table>
+    <tr><th>Sample</th><th>Type</th><th>Status</th></tr>
+    {% for s in recent_samples %}
+    <tr><td>{{ s.sample_code }}</td><td>{{ s.sample_type }}</td>
+        <td><span class="badge {{ s.status }}">{{ s.status }}</span></td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No samples yet</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}
