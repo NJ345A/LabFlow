@@ -5,7 +5,7 @@
 LabFlow digitises a diagnostic-lab workflow: register patients, track samples through a
 controlled lifecycle, enter and approve test results, and keep a full audit trail.
 
-![Dashboard](screenshots/dashboard.png)
+
 
 ## Problem
 Laboratories must trace every sample and result: who did what, when, and what changed.
