@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ sample.sample_code }}{% endblock %}
+{% block content %}
+<h1>{{ sample.sample_code }} <span class="badge {{ sample.status }}" id="sample-status">{{ sample.status }}</span></h1>
+<p class="muted">Patient:
+  <a href="/ui/patients/{{ sample.patient_id }}">{{ sample.patient.name }}</a>
+  ({{ sample.patient.patient_code }}) · {{ sample.sample_type }}</p>
+
+<div class="card">
+  <h2>Workflow</h2>
+  <div class="steps">
+    {% for s in all_states %}
+    <span class="step{% if loop.index0 < current_index %} done{% elif loop.index0 == current_index %} current{% endif %}">{{ s }}</span>
+    {% endfor %}
+  </div>
+  <div class="actions">
+    {% for o in options %}
+    <form method="post" action="/ui/samples/{{ sample.id }}/status">
+      <input type="hidden" name="status" value="{{ o }}">
+      <button class="btn" id="move-{{ o }}" type="submit">Move to {{ o }}</button>
+    </form>
+    {% else %}
+    <span class="muted">No workflow action available for your role at this stage.</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Tests</h2>
+  <table id="tests-table">
+    <tr><th>Test</th><th>Result</th><th>Reference</th><th>Status</th><th></th></tr>
+    {% for t in sample.tests %}
+    <tr>
+      <td>{{ t.test_name }}</td>
+      <td>{% if t.result is not none %}{{ t.result }} {{ t.unit or '' }}{% else %}-{% endif %}</td>
+      <td>{{ t.reference_range or '-' }}</td>
+      <td><span class="badge {{ t.status }}">{{ t.status }}</span></td>
+      <td>
+        {% if sample.status == 'TESTING' and can(user, 'enter_result') %}
+        <form method="post" action="/ui/tests/{{ t.id }}/result" class="inline-form">
+          <input name="result" type="number" step="any" placeholder="Result" required>
+          <button class="btn" type="submit">Save</button>
+        </form>
+        {% elif sample.status == 'PENDING_REVIEW' and t.status == 'RESULT_ENTERED' and can(user, 'approve_result') %}
+        <form method="post" action="/ui/tests/{{ t.id }}/approve">
+          <button class="btn" type="submit">Approve</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">No tests assigned yet</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if can(user, 'create_test') and sample.status not in ('PENDING_REVIEW', 'COMPLETED') %}
+<div class="card">
+  <h2>Assign a test</h2>
+  <form method="post" action="/ui/samples/{{ sample.id }}/tests" id="test-form">
+    <label>Test name <input id="test-name" name="test_name" required placeholder="e.g. Hemoglobin"></label>
+    <label>Unit <input name="unit" placeholder="g/dL"></label>
+    <label>Reference range <input name="reference_range" placeholder="12-16"></label>
+    <button class="btn" id="test-submit" type="submit">Assign test</button>
+  </form>
+</div>
+{% endif %}
+<a href="/ui/samples">← Back to samples</a>
+{% endblock %}

@@ -44,3 +44,13 @@ input, select { display:block; width:100%; margin-top:4px; padding:9px 10px; bor
 
 .muted { color:var(--muted); } .small { font-size:.8rem; }
 .login-card h1 { color:var(--brand); }
+
+.grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+.inline-form { display:flex; gap:8px; align-items:center; margin:0; }
+.inline-form input { margin:0; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; }
+.steps { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.step { padding:5px 12px; border-radius:99px; background:#e2e8f0; font-size:.78rem; color:var(--muted); }
+.step.done { background:#ccfbf1; color:#115e59; }
+.step.current { background:var(--brand); color:#fff; font-weight:600; }
+a { color:var(--brand); }

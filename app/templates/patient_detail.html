@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.name }}{% endblock %}
+{% block content %}
+<h1>{{ patient.name }} <span class="muted">{{ patient.patient_code }}</span></h1>
+<p class="muted">{{ patient.age }} years · {{ patient.gender }} · {{ patient.contact or 'no contact' }}</p>
+<div class="card">
+  <h2>Testing history</h2>
+  <table>
+    <tr><th>Sample</th><th>Type</th><th>Status</th><th>Tests</th></tr>
+    {% for s in patient.samples %}
+    <tr>
+      <td><a href="/ui/samples/{{ s.id }}">{{ s.sample_code }}</a></td>
+      <td>{{ s.sample_type }}</td>
+      <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+      <td>{{ s.tests | length }}</td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="muted">No samples yet</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<a href="/ui/patients">← Back to patients</a>
+{% endblock %}

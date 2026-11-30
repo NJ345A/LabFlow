@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Patients</h1>
+<div class="grid-2">
+  {% if can(user, 'register_patient') %}
+  <div class="card">
+    <h2>Register patient</h2>
+    <form method="post" action="/ui/patients" id="patient-form">
+      <label>Name <input id="patient-name" name="name" required></label>
+      <label>Age <input id="patient-age" name="age" type="number" min="0" max="130" required></label>
+      <label>Gender
+        <select id="patient-gender" name="gender">
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+      </label>
+      <label>Contact <input id="patient-contact" name="contact"></label>
+      <button class="btn" id="patient-submit" type="submit">Register</button>
+    </form>
+  </div>
+  {% endif %}
+  <div class="card">
+    <h2>Search patients</h2>
+    <form method="get" action="/ui/patients" class="inline-form">
+      <input id="patient-search" name="search" value="{{ search }}" placeholder="Name or patient ID">
+      <button class="btn secondary" type="submit">Search</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <table id="patients-table">
+    <tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Contact</th></tr>
+    {% for p in patients %}
+    <tr>
+      <td><a href="/ui/patients/{{ p.id }}">{{ p.patient_code }}</a></td>
+      <td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td><td>{{ p.contact or '-' }}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">No patients found</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

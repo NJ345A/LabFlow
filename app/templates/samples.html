@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Samples{% endblock %}
+{% block content %}
+<h1>Samples</h1>
+<div class="grid-2">
+  {% if can(user, 'register_sample') %}
+  <div class="card">
+    <h2>Register sample</h2>
+    <form method="post" action="/ui/samples" id="sample-form">
+      <label>Patient
+        <select id="sample-patient" name="patient_id" required>
+          {% for p in patients %}<option value="{{ p.id }}">{{ p.patient_code }} · {{ p.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Sample type
+        <select id="sample-type" name="sample_type">
+          <option>blood</option><option>urine</option><option>serum</option>
+          <option>plasma</option><option>saliva</option>
+        </select>
+      </label>
+      <button class="btn" id="sample-submit" type="submit">Register sample</button>
+    </form>
+  </div>
+  {% endif %}
+  <div class="card">
+    <h2>Filter by status</h2>
+    <form method="get" action="/ui/samples" class="inline-form">
+      <select name="status" id="status-filter">
+        <option value="">All</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == selected }}>{{ s }}</option>{% endfor %}
+      </select>
+      <button class="btn secondary" type="submit">Apply</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <table id="samples-table">
+    <tr><th>Sample</th><th>Patient</th><th>Type</th><th>Status</th></tr>
+    {% for s in samples %}
+    <tr>
+      <td><a href="/ui/samples/{{ s.id }}">{{ s.sample_code }}</a></td>
+      <td>{{ s.patient.name }}</td><td>{{ s.sample_type }}</td>
+      <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="muted">No samples found</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
