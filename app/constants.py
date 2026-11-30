@@ -20,3 +20,15 @@ class TestStatus(str, Enum):
     PENDING = "PENDING"
     RESULT_ENTERED = "RESULT_ENTERED"
     APPROVED = "APPROVED"
+
+    
+PERMISSIONS: dict[str, set[Role]] = {
+    "register_patient": {Role.ADMIN, Role.TECHNICIAN},
+    "view_patients": {Role.ADMIN, Role.TECHNICIAN, Role.REVIEWER},
+    "register_sample": {Role.ADMIN, Role.TECHNICIAN},
+    "update_sample_status": {Role.ADMIN, Role.TECHNICIAN, Role.REVIEWER},
+    "create_test": {Role.ADMIN, Role.TECHNICIAN},
+    "enter_result": {Role.TECHNICIAN},
+    "approve_result": {Role.REVIEWER},
+    "view_audit": {Role.ADMIN, Role.REVIEWER},
+}

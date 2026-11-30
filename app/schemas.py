@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class PatientCreate(BaseModel):
@@ -19,3 +19,57 @@ class PatientOut(BaseModel):
     gender: str
     contact: str | None
     created_at: datetime
+
+from .constants import SampleStatus
+
+SAMPLE_TYPES = {"blood", "urine", "serum", "plasma", "saliva"}
+
+
+class SampleCreate(BaseModel):
+    patient_id: int
+    sample_type: str
+
+    @field_validator("sample_type")
+    @classmethod
+    def valid_type(cls, v: str) -> str:
+        v = v.lower().strip()
+        if v not in SAMPLE_TYPES:
+            raise ValueError(f"sample_type must be one of {sorted(SAMPLE_TYPES)}")
+        return v
+
+
+class StatusUpdate(BaseModel):
+    status: SampleStatus
+
+
+class SampleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    sample_code: str | None
+    patient_id: int
+    sample_type: str
+    status: str
+    collected_at: datetime
+
+
+class AuditOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    user_id: int | None
+    action: str
+    entity_type: str
+    entity_id: int | None
+    old_value: str | None
+    new_value: str | None
+    timestamp: datetime
+
+class LoginIn(BaseModel):
+    username: str
+    password: str
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    username: str
+    role: str
